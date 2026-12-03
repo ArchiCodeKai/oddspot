@@ -35,10 +35,13 @@
 
 ### AD-4 認證：NextAuth v5（beta）+ Prisma Adapter + Google/LINE OAuth
 
-- **決策**：沿用 next-auth 5.0.0-beta.30，database session。
+- **決策**：沿用 next-auth 5 beta（目前 5.0.0-beta.32），database session。
 - **理由**：Prisma adapter 整合成本最低；LINE 是台灣市場必要 provider。
 - **已知風險**：beta 依賴。緩解：鎖定版本、正式版釋出後專門排一個升級任務、
   升級時跑完整 OAuth 流程驗證。**不要在其他任務裡順手升級 next-auth。**
+- **2026-12-03 修訂（安全升級）**：`npm audit` 回報 beta.30 有 critical 公告，經使用者同意
+  升到 beta.32（semver 範圍內，只動 lockfile）；同批把 next 升到 16.4.6。
+  build 與測試通過，部署後需補跑 Google / LINE 登入驗證。
 - **Admin 判定**：DB `role` 欄位為主，`ADMIN_EMAIL` env 為 signIn 時的自動升級 + fallback。
 
 ### AD-5 資料庫：PostgreSQL（Neon/Vercel Postgres）+ Prisma 7

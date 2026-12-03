@@ -31,6 +31,7 @@
 | T8 | pending 過期清理（admin 手動） | 3 | ✅ 完成（2026-07-20） |
 | T9 | 文件同步收斂 | 3 | ✅ 完成（2026-07-20） |
 | T10 | Demo 素材（README case study + 腳本） | 3 | ✅ 完成（2026-07-20）；截圖佔位待真機 QA 補圖 |
+| M1 | 依賴安全升級（next 16.4.6、next-auth beta.32、zod、prisma CLI 等） | 維護 | 🔄 已升級（2026-12-03），build 零錯誤、測試 78 綠；正式依賴漏洞 23 → 3（剩 prisma CLI 的 effect，無 7.x 修補版）；待 commit、部署與 OAuth 實測 🧑 |
 
 ---
 
