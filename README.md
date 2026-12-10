@@ -16,36 +16,12 @@
 
 ## 系統架構
 
-```mermaid
-flowchart LR
-  subgraph Client["Client（Next.js App Router）"]
-    UI["/map 地圖+滑卡雙模式<br/>/saved /submit /submissions /admin"]
-    ZS["Zustand<br/>UI 狀態・guest 收藏 (localStorage)"]
-    RQ["React Query<br/>server 狀態快取"]
-  end
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture-dark.png">
+  <img alt="OddSpot 系統架構" src="docs/assets/readme/architecture-light.png">
+</picture>
 
-  subgraph API["API Routes（全部 Zod 驗證）"]
-    SPOTS["/api/spots<br/>公開狀態白名單"]
-    SAVED["/api/saved + /sync<br/>guest→帳號合併"]
-    UPLOAD["/api/uploads/spots<br/>burst + 每日 DB 限流"]
-    ADMIN["/api/admin/*<br/>isAdminSession"]
-  end
-
-  subgraph Infra["Infra"]
-    DB[("Neon Postgres<br/>Prisma 7")]
-    BLOB[("Vercel Blob<br/>投稿照片")]
-    AUTH["NextAuth 5<br/>Google / LINE"]
-    MBX["Mapbox<br/>圖磚 + Directions 最佳化"]
-  end
-
-  UI --> ZS & RQ
-  RQ --> SPOTS & SAVED
-  UI --> UPLOAD & ADMIN & AUTH
-  UI -->|樣式・路線| MBX
-  SPOTS & SAVED & ADMIN --> DB
-  UPLOAD --> BLOB & DB
-  ADMIN --> BLOB
-```
+圖從 [`docs/diagrams/oddspot.architecture.json`](docs/diagrams/oddspot.architecture.json) 產生,節點上的 SRC 標記指向 commit `d78bd97` 的實際檔案。
 
 一句話版本:client 用 Zustand 管 UI 與 guest 狀態、React Query 管 server 快取;所有寫入走 Zod 驗證的 API routes 進 Neon Postgres;照片走 Vercel Blob;地圖與路線最佳化交給 Mapbox。
 

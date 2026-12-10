@@ -1,0 +1,439 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "OddSpot — Next.js Full-Stack Architecture",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1095,
+      560
+    ],
+    "repository": {
+      "url": "https://github.com/ArchiCodeKai/oddspot",
+      "revision": "d78bd97a4076ac5cc7168d06319bf17c8ce59435"
+    },
+    "views": [
+      {
+        "id": "explore-path",
+        "label": "Explore a spot",
+        "focus": [
+          "visitors",
+          "app",
+          "state",
+          "api",
+          "db"
+        ],
+        "note": "The main read path: filters live in Zustand and become the query key that fetches spots."
+      },
+      {
+        "id": "identity",
+        "label": "Sign-in and roles",
+        "focus": [
+          "oauth",
+          "auth",
+          "api",
+          "admin"
+        ],
+        "note": "OAuth identity becomes a database session that guards writes and separates admin routes."
+      },
+      {
+        "id": "save-sync",
+        "label": "Save and sync",
+        "focus": [
+          "state",
+          "localstore",
+          "api",
+          "db"
+        ],
+        "note": "Guest saves persist locally, then merge into the database the first time the user signs in."
+      },
+      {
+        "id": "plan-trip",
+        "label": "Plan a day trip",
+        "focus": [
+          "app",
+          "routing",
+          "mapbox"
+        ],
+        "note": "Three or more stops are reordered by the Optimization API; two stops only need a route."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "visitors",
+      "type": "external",
+      "label": "Visitors",
+      "sublabel": "Browser",
+      "pos": [
+        50,
+        250
+      ],
+      "size": [
+        115,
+        62
+      ]
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "Next.js App Router",
+      "sublabel": "React 19 · Vercel",
+      "pos": [
+        215,
+        250
+      ],
+      "size": [
+        155,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/app/map/page.tsx",
+          "label": "map page"
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "type": "frontend",
+      "label": "Zustand + React Query",
+      "sublabel": "UI state vs server cache",
+      "pos": [
+        420,
+        250
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "tag": "staleTime 5 min",
+      "sources": [
+        {
+          "path": "src/store/useMapStore.ts",
+          "label": "map UI store"
+        },
+        {
+          "path": "src/components/providers/QueryProvider.tsx",
+          "label": "query client"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Route Handlers",
+      "sublabel": "/api/* · Zod",
+      "pos": [
+        640,
+        250
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/app/api/spots/route.ts",
+          "label": "spots GET / POST"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Prisma 7 · Neon",
+      "pos": [
+        880,
+        250
+      ],
+      "size": [
+        155,
+        62
+      ],
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "label": "data model"
+        }
+      ]
+    },
+    {
+      "id": "routing",
+      "type": "external",
+      "label": "Mapbox Routing",
+      "sublabel": "optimise 3+ stops",
+      "pos": [
+        215,
+        90
+      ],
+      "size": [
+        155,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/lib/mapbox/directions.ts",
+          "label": "Optimization + Directions"
+        }
+      ]
+    },
+    {
+      "id": "oauth",
+      "type": "external",
+      "label": "Google / LINE",
+      "sublabel": "OAuth providers",
+      "pos": [
+        420,
+        90
+      ],
+      "size": [
+        170,
+        62
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "NextAuth v5",
+      "sublabel": "database sessions",
+      "pos": [
+        640,
+        90
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/auth.ts",
+          "label": "auth config"
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "type": "backend",
+      "label": "Admin Routes",
+      "sublabel": "moderation queue",
+      "pos": [
+        880,
+        90
+      ],
+      "size": [
+        155,
+        62
+      ],
+      "tag": "isAdminSession",
+      "sources": [
+        {
+          "path": "src/app/api/admin/spots/route.ts",
+          "label": "pending review"
+        }
+      ]
+    },
+    {
+      "id": "mapbox",
+      "type": "external",
+      "label": "Mapbox GL JS v3",
+      "sublabel": "4 custom themes",
+      "pos": [
+        215,
+        410
+      ],
+      "size": [
+        155,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/lib/mapbox/style-loader.ts",
+          "label": "theme style loader"
+        }
+      ]
+    },
+    {
+      "id": "localstore",
+      "type": "frontend",
+      "label": "Guest Saves",
+      "sublabel": "localStorage",
+      "pos": [
+        420,
+        410
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "tag": "merged at sign-in",
+      "sources": [
+        {
+          "path": "src/store/useSavedStore.ts",
+          "label": "saved store"
+        },
+        {
+          "path": "src/hooks/useAuthSync.ts",
+          "label": "merge on sign-in"
+        }
+      ]
+    },
+    {
+      "id": "blob",
+      "type": "cloud",
+      "label": "Vercel Blob",
+      "sublabel": "photos ≤ 600KB",
+      "pos": [
+        640,
+        410
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "src/app/api/uploads/spots/route.ts",
+          "label": "upload + cleanup"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "visit",
+      "from": "visitors",
+      "to": "app",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-state",
+      "from": "app",
+      "to": "state",
+      "label": "filters · bbox",
+      "labelAt": [
+        395,
+        246
+      ]
+    },
+    {
+      "id": "fetch",
+      "from": "state",
+      "to": "api",
+      "label": "REST fetch",
+      "labelAt": [
+        615,
+        246
+      ]
+    },
+    {
+      "id": "persist",
+      "from": "api",
+      "to": "db",
+      "label": "Prisma queries"
+    },
+    {
+      "id": "optimise",
+      "from": "app",
+      "to": "routing",
+      "label": "trip order"
+    },
+    {
+      "id": "tiles",
+      "from": "app",
+      "to": "mapbox",
+      "label": "vector tiles",
+      "labelAt": [
+        293,
+        326
+      ]
+    },
+    {
+      "id": "guest",
+      "from": "state",
+      "to": "localstore",
+      "label": "persist",
+      "labelAt": [
+        505,
+        326
+      ]
+    },
+    {
+      "id": "photos",
+      "from": "api",
+      "to": "blob",
+      "label": "upload / delete",
+      "labelAt": [
+        720,
+        326
+      ]
+    },
+    {
+      "id": "oauth-callback",
+      "from": "oauth",
+      "to": "auth",
+      "label": "OAuth 2.0",
+      "variant": "security"
+    },
+    {
+      "id": "session",
+      "from": "auth",
+      "to": "api",
+      "label": "session guard",
+      "variant": "security",
+      "labelAt": [
+        720,
+        166
+      ]
+    },
+    {
+      "id": "role",
+      "from": "auth",
+      "to": "admin",
+      "label": "role check",
+      "variant": "security"
+    },
+    {
+      "id": "moderate",
+      "from": "admin",
+      "to": "db",
+      "label": "approve / reject",
+      "labelAt": [
+        957,
+        166
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Client",
+      "items": [
+        "Zustand holds UI intent only; no API response ever lives in a store",
+        "React Query owns server data, keyed by the filters coming from Zustand",
+        "Guest saves sit in localStorage and merge into the database at sign-in"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "API and data",
+      "items": [
+        "Every route handler validates input with Zod before touching Prisma",
+        "Spot listing is cursor paginated at 50 per page behind a status whitelist",
+        "Trip planning reorders three or more stops with the Optimization API"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust and abuse",
+      "items": [
+        "A submission lands as pending and is invisible until an admin approves it",
+        "Admin routes are gated by a server session check, never by a client flag",
+        "Daily caps are counted in the database so they survive serverless instances"
+      ]
+    }
+  ]
+}
